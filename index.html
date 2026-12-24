@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Does It Feel to Step Inside a Pattern? | Aven-Le Zhou</title>
+  <meta name="description" content="Aven-Le Zhou explores how calm people feel when they see Islamic geometric patterns on a screen and in virtual reality. Try the interactive studies of rotation and scale.">
+  <meta name="author" content="Dr. Aven-Le Zhou">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://www.aven.cc/IGPs-for-emotional-wellbeing/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How Does It Feel to Step Inside a Pattern?">
+  <meta property="og:description" content="Islamic geometric patterns, virtual reality and the experience of calm. A research project by Aven-Le Zhou.">
+  <meta property="og:url" content="https://www.aven.cc/IGPs-for-emotional-wellbeing/">
+  <meta property="og:image" content="https://www.aven.cc/IGPs-for-emotional-wellbeing/assets/immersed.webp">
+  <meta property="og:image:alt" content="A viewer in a VR headset faces a lattice of eight-pointed stars.">
+  <link rel="icon" href="assets/star.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="page.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to project</a>
+  <header class="masthead">
+    <a class="brand" href="#top"><img src="assets/star.svg" alt="" width="25" height="25"><span>IGPs for Emotional Wellbeing</span></a>
+    <span class="label">Ongoing project</span>
+  </header>
+  <main id="main">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">How Does It Feel <br>to Step Inside <br>a Pattern?</h1>
+        <p class="lead">I’m exploring how Islamic geometric patterns affect our sense of calm. Does it matter whether we see a pattern on a screen or all around us in virtual reality?</p>
+        <p class="byline"><a href="https://www.aven.cc/">Dr. Aven-Le Zhou</a> <span>United Arab Emirates University</span></p>
+      </div>
+      <figure>
+        <a class="enlarge" href="assets/immersed.webp" aria-label="Enlarge the illustration of a viewer in VR">
+          <img src="assets/immersed.webp" alt="A woman in a VR headset faces a wall and floor patterned with eight-pointed stars." width="1536" height="1024" fetchpriority="high">
+        </a>
+        <figcaption>Inside the pattern · AI-generated illustration</figcaption>
+      </figure>
+    </section>
+
+    <nav aria-label="Project sections">
+      <a href="#rationale"><b>01</b> Reflection</a>
+      <a href="#method"><b>02</b> Generating a pattern</a>
+      <a href="#comparison"><b>03</b> Screen and VR</a>
+    </nav>
+
+    <div class="stories">
+      <section id="rationale" aria-labelledby="reflection">
+        <header>
+          <div class="label">01 <span>Reflection</span></div>
+          <h2 id="reflection">Following a line</h2>
+        </header>
+        <figure>
+          <a class="enlarge" href="assets/detail.webp" aria-label="Enlarge the geometric tile study">
+            <img src="assets/detail.webp" alt="A close view of blue and turquoise eight-pointed stars linked by thin ivory lines across a tiled surface." width="1440" height="900">
+          </a>
+          <figcaption>Eight-pointed stars and interlocking lines · Digital tile study</figcaption>
+        </figure>
+        <div class="copy">
+          <p>Up close, a single blue star stands out on a tiled wall. From a few steps away, the lines around it connect one star to the next.</p>
+          <p><em>Tafakkur</em>, the Islamic practice of reflection, inspires my interest in how a repeating pattern can hold our attention and invite a moment of stillness.</p>
+        </div>
+      </section>
+
+      <section id="method" aria-labelledby="rotation">
+        <header>
+          <div class="label">02 <span>Generating a pattern</span></div>
+          <h2 id="rotation">Two squares, eight points</h2>
+        </header>
+        <figure>
+          <a class="enlarge" href="assets/construction.svg" aria-label="Enlarge the geometric construction">
+            <img id="construction" src="assets/construction.svg" alt="Two squares with a common centre, rotated 45 degrees apart, and a repeating pattern made from their eight-pointed outline." width="1200" height="750" loading="lazy">
+          </a>
+          <div class="adjust" hidden>
+            <label for="angle">Rotation</label>
+            <input id="angle" type="range" min="0" max="45" value="45" step="1">
+            <output for="angle">45°</output>
+            <button type="button" aria-label="Reset rotation to 45 degrees">Reset</button>
+          </div>
+          <figcaption>From a square to a star · Construction study</figcaption>
+        </figure>
+        <div class="copy">
+          <p>Two identical squares share a centre. Rotate one by 45 degrees and their combined outline becomes an eight-pointed star.</p>
+          <p>I use rules like this to generate Islamic geometric patterns (IGPs). Writing the rules in code lets me vary one feature, such as the size of a motif, while keeping its shape and colours the same.</p>
+        </div>
+      </section>
+
+      <section id="comparison" aria-labelledby="space">
+        <header>
+          <div class="label">03 <span>Screen and VR</span></div>
+          <h2 id="space">Beyond the frame</h2>
+        </header>
+        <figure>
+          <div class="views" role="group" aria-label="Choose a concept view" hidden>
+            <button type="button" data-view="screen" aria-controls="scene" aria-pressed="false">Screen</button>
+            <button type="button" data-view="room" aria-controls="scene" aria-pressed="true">Virtual room</button>
+          </div>
+          <a class="enlarge" href="assets/room4.webp" aria-label="Enlarge the current concept view">
+            <img id="scene" src="assets/room4.webp" alt="An imagined room with the star pattern repeated four times across the far wall and continuing onto both side walls." width="1440" height="900" loading="lazy">
+          </a>
+          <noscript><img src="assets/screen4.webp" alt="The same pattern on a monitor." width="1440" height="900" loading="lazy"></noscript>
+          <div class="adjust" hidden>
+            <label for="repeats">Repeats across</label>
+            <input id="repeats" type="range" min="2" max="6" step="1" value="4">
+            <output for="repeats">4</output>
+            <button type="button" aria-label="Reset to four repeats">Reset</button>
+          </div>
+          <figcaption><span id="view-label" aria-live="polite">Virtual room</span> · 3D concept study</figcaption>
+        </figure>
+        <div class="copy">
+          <p>On a screen, the pattern stops at the frame. In VR, it can wrap around corners and fill your peripheral vision.</p>
+          <p>I plan to ask viewers to rate how calm they feel immediately after seeing the pattern on a screen or through a VR headset. I’ll then compare the ratings across the two settings.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <a href="https://www.aven.cc/">Aven-Le Zhou</a>
+    <a href="#top">Back to top</a>
+  </footer>
+  <dialog aria-label="Enlarged images">
+    <button type="button" class="close" aria-label="Close image" autofocus>×</button>
+    <figure>
+      <img alt="">
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
+    <div class="browse"><button type="button" class="prev">Previous</button><output aria-label="Image number"></output><button type="button" class="next">Next</button></div>
+  </dialog>
+</body>
+</html>
