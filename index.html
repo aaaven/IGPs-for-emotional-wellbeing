@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>How Does It Feel to Step Inside a Pattern? | Aven-Le Zhou</title>
-  <meta name="description" content="Look up into a virtual dome covered in eight-pointed stars. Aven-Le Zhou studies Islamic geometric patterns and the experience of calm on screen and in VR.">
+  <meta name="description" content="Look up inside a virtual hemisphere covered in eight-pointed stars. Aven-Le Zhou studies Islamic geometric patterns and the experience of calm on screen and in VR.">
   <meta name="author" content="Dr. Aven-Le Zhou">
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://www.aven.cc/IGPs-for-emotional-wellbeing/">
@@ -12,12 +12,12 @@
   <meta property="og:title" content="How Does It Feel to Step Inside a Pattern?">
   <meta property="og:description" content="Islamic geometric patterns, virtual reality and the experience of calm. A research project by Aven-Le Zhou.">
   <meta property="og:url" content="https://www.aven.cc/IGPs-for-emotional-wellbeing/">
-  <meta property="og:image" content="https://www.aven.cc/IGPs-for-emotional-wellbeing/assets/dome-hero.webp">
-  <meta property="og:image:alt" content="An Emirati woman in a VR headset looks up into a dome covered with Islamic geometric patterns.">
+  <meta property="og:image" content="https://www.aven.cc/IGPs-for-emotional-wellbeing/assets/hemisphere-hero.webp">
+  <meta property="og:image:alt" content="An Emirati woman in a VR headset looks up at an open hemisphere covered with Islamic geometric patterns.">
   <link rel="icon" href="assets/star.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=dome1">
-  <script src="dome.js?v=1" defer></script>
-  <script src="page.js?v=dome1" defer></script>
+  <link rel="stylesheet" href="style.css?v=hemisphere1">
+  <script src="hemisphere.js?v=1" defer></script>
+  <script src="page.js?v=hemisphere1" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to project</a>
@@ -29,14 +29,14 @@
     <section class="intro" aria-labelledby="title">
       <div>
         <h1 id="title">How Does It Feel <br>to Step Inside <br>a Pattern?</h1>
-        <p class="lead">An eight-pointed star repeats across a screen. In virtual reality, it fills a dome overhead. I’m exploring how calm people feel as they view the same Islamic geometric pattern in each setting.</p>
+        <p class="lead">An Islamic geometric pattern repeats across a screen. In virtual reality, it covers a hemisphere overhead. I’m exploring how calm people feel as they view the same pattern in each setting.</p>
         <p class="byline"><a href="https://www.aven.cc/">Dr. Aven-Le Zhou</a> <span>United Arab Emirates University</span></p>
       </div>
       <figure>
-        <a class="enlarge" href="assets/dome-hero.webp" aria-label="Enlarge the illustration of an Emirati woman in VR">
-          <img src="assets/dome-hero.webp" alt="An Emirati woman wearing a white VR headset over a black headscarf looks up at a dome covered in eight-pointed stars." width="1536" height="1024" fetchpriority="high">
+        <a class="enlarge" href="assets/hemisphere-hero.webp" aria-label="Enlarge the illustration of an Emirati woman in VR">
+          <img src="assets/hemisphere-hero.webp" alt="An Emirati woman wearing a white VR headset over a black headscarf looks up at an open hemisphere covered in eight-pointed stars." width="1536" height="1024" fetchpriority="high">
         </a>
-        <figcaption>Looking up into the dome · AI-generated illustration</figcaption>
+        <figcaption>A hemisphere of stars · Geometric drawing and AI portrait</figcaption>
       </figure>
     </section>
 
@@ -59,7 +59,7 @@
           <figcaption>Eight-pointed stars and interlocking lines · Digital tile study</figcaption>
         </figure>
         <div class="copy">
-          <p>Up close, a single blue star stands out on a tiled wall. From a few steps away, the lines around it connect one star to the next.</p>
+          <p>Up close, a single blue star stands out. From a few steps away, the lines around it connect one star to the next.</p>
           <p><em>Tafakkur</em>, the Islamic practice of reflection, inspires my interest in how a repeating pattern can hold our attention and invite a moment of stillness.</p>
         </div>
       </section>
@@ -90,20 +90,24 @@
       <section id="comparison" aria-labelledby="space">
         <header>
           <div class="label">03 <span>Screen and VR</span></div>
-          <h2 id="space">Under the dome</h2>
+          <h2 id="space">Inside a hemisphere</h2>
         </header>
         <figure>
           <div class="views" role="group" aria-label="Choose a concept view" hidden>
             <button type="button" data-view="screen" aria-controls="scene" aria-pressed="false">Screen</button>
-            <button type="button" data-view="dome" aria-controls="scene" aria-pressed="true">VR dome</button>
+            <button type="button" data-view="hemisphere" aria-controls="scene" aria-pressed="true">VR hemisphere</button>
           </div>
           <div class="stage">
-            <a class="enlarge" href="assets/dome4.webp" aria-label="Enlarge the current concept view">
-              <img id="scene" src="assets/dome4.webp" alt="Looking up at a dome covered with blue and turquoise eight-pointed stars around a central rosette." width="1600" height="1000" loading="lazy">
+            <a class="enlarge" href="assets/hemisphere4.webp" aria-label="Enlarge the current concept view">
+              <img id="scene" src="assets/hemisphere4.webp" alt="A hollow hemisphere covered from rim to top in blue and turquoise eight-pointed stars." width="1600" height="1000" loading="lazy">
             </a>
             <button type="button" id="explore" aria-haspopup="dialog" aria-controls="viewer" hidden>
               <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19"/></svg>
-              Look around
+              Look inside
+            </button>
+            <button type="button" id="full-screen" hidden>
+              <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M3 9V3h6M3 15v6h6M15 3h6v6m0 6v6h-6"/></svg>
+              Enlarge screen
             </button>
           </div>
           <noscript><img src="assets/screen4.webp" alt="The same pattern on a monitor." width="1440" height="900" loading="lazy"></noscript>
@@ -113,10 +117,10 @@
             <output for="repeats">4</output>
             <button type="button" aria-label="Reset pattern density to four">Reset</button>
           </div>
-          <figcaption><span id="view-label" aria-live="polite">VR dome</span> · 3D concept study</figcaption>
+          <figcaption><span id="view-label" aria-live="polite">VR hemisphere</span> · 3D concept study</figcaption>
         </figure>
         <div class="copy">
-          <p>On a screen, the stars repeat in rows. In VR, I arrange them in rings that follow the curve of a dome. Look up from the arched windows and the rings narrow towards a rosette overhead.</p>
+          <p>On a screen, the stars repeat in rows. In VR, the same pattern covers the entire inner surface of a hemisphere. You can follow the lines from the rim to the point directly overhead.</p>
           <p>I plan to ask viewers to rate how calm they feel immediately after seeing the pattern on a screen or through a VR headset. I’ll then compare the ratings across the two settings.</p>
         </div>
       </section>
@@ -134,14 +138,15 @@
     </figure>
     <div class="browse"><button type="button" class="prev">Previous</button><output aria-label="Image number"></output><button type="button" class="next">Next</button></div>
   </dialog>
-  <dialog id="viewer" aria-labelledby="dome-title">
+  <dialog id="viewer" aria-labelledby="hemisphere-title">
     <header>
-      <strong id="dome-title">Under the dome</strong>
+      <strong id="hemisphere-title">Hemisphere</strong>
+      <button id="perspective" type="button">Outside</button>
       <button id="headset" type="button" hidden>Enter VR</button>
-      <button id="leave" type="button" aria-label="Close dome viewer">Close</button>
+      <button id="leave" type="button" aria-label="Close hemisphere viewer">Close</button>
     </header>
     <div class="viewport">
-      <canvas id="sky" tabindex="0" autofocus aria-label="View from beneath the patterned dome" aria-describedby="guidance"></canvas>
+      <canvas id="sky" tabindex="0" autofocus aria-label="Looking up inside the patterned hemisphere" aria-describedby="guidance"></canvas>
       <span id="loading" role="status"></span>
     </div>
     <div class="pan-controls">

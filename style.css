@@ -184,7 +184,8 @@ dialog figcaption {text-align:center;font-size:.875rem}
   .copy p,.lead {font-size:11pt}
 }
 
-.stage {position:relative}
+.stage {position:relative;container-type:inline-size}
+#full-screen {display:none}
 #explore {
   position:absolute;bottom:14px;right:14px;
   display:flex;align-items:center;gap:.52rem;
@@ -201,7 +202,7 @@ dialog figcaption {text-align:center;font-size:.875rem}
 }
 #viewer header,.pan-controls,.pan-controls div {display:flex;align-items:center}
 #viewer header,.pan-controls {padding:6px clamp(12px,3.4vw,52px);gap:14px}
-#dome-title {margin-right:auto;letter-spacing:-.015em}
+#hemisphere-title {margin-right:auto;letter-spacing:-.015em}
 #viewer button {padding:0 .65rem;font-size:.93rem}
 #viewer button:hover,#viewer button:focus-visible {background:#203251;color:white}
 #viewer :focus-visible {outline-color:#f7e6bb;outline-offset:-3px}
@@ -219,12 +220,21 @@ dialog figcaption {text-align:center;font-size:.875rem}
 #viewer .pan-controls button:not(#centre) {font-size:1.4rem}
 #viewer button:disabled {opacity:.45;cursor:default}
 #centre {white-space:nowrap;margin-left:8px}
+@container (max-width:615px) {
+  #explore,#full-screen {
+    display:flex;align-items:center;justify-content:center;gap:.52rem;
+    width:100%;position:static;box-shadow:none;font-size:.875rem;font-weight:600;
+    background:var(--blue);color:white;
+  }
+  #explore:hover,#full-screen:hover {background:#162c86}
+}
 @media(max-width:640px) {
-  #explore {bottom:8px;right:8px;font-size:.875rem;padding-inline:.72rem}
   #guidance span {display:none}
   .pan-controls {font-size:.875rem;gap:4px}
-  #viewer header {gap:6px}
+  #viewer header {gap:6px;justify-content:flex-end}
+  #hemisphere-title {font-size:.95rem}
+  #viewer header:has(#headset:not([hidden])) #hemisphere-title {display:none}
   #viewer button {padding:0 .5rem;font-size:.875rem}
   #centre {margin:0}
 }
-@media print {#explore {display:none}}
+@media print {#explore,#full-screen {display:none}}

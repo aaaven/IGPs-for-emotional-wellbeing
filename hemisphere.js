@@ -1,7 +1,7 @@
 'use strict';
-// Render the interior analytically. A ray from each eye hits the hemisphere,
-// cylindrical drum or floor. All distances and headset translations use metres.
-const makeDome = (() => {
+// A single open hemisphere. One continuous IGP field covers both faces.
+// Positions from the headset and the radius use metres.
+const makeHemisphere = (() => {
 const vertex = `#version 300 es
 uniform mat3 basis;
 uniform vec4 lens;
@@ -16,166 +16,75 @@ precision highp float;
 in vec3 ray;
 out vec4 pixel;
 uniform vec3 eye;
-uniform float rings;
+uniform float density;
 uniform sampler2D mosaic;
-uniform sampler2D crown;
-const float pi=3.14159265359;
-const float tau=6.28318530718;
-const float R=7.;
-const float H=5.65;
-const float ground=-1.58;
-const vec3 brass=vec3(.95,.70,.34);
-const vec3 navy=vec3(.052,.096,.20);
-const vec3 light=vec3(1.,.91,.73);
-const vec3 stone=vec3(.85,.76,.61);
-float sq(float a){return a*a;}
-float sat(float v){return clamp(v,0.,1.);}
-float ridge(float d,float w){return 1.-smoothstep(w*.65,w,abs(d));}
-float random(vec2 p){
-  vec3 t=fract(p.xyx*vec3(.1031,.103,.0973));
-  t+=dot(t,t.yzx+33.33);
-  return fract((t.x+t.y)*t.z);
+uniform bool outside;
+uniform bool wide;
+uniform mat3 basis;
+uniform mat3 orient;
+const float radius=4.8;
+
+// Stereographic coordinates taken from the opposite pole. The upper half
+// maps continuously onto a disc, including its centre, with no longitude cut.
+vec3 pattern(vec3 p) {
+  vec2 uv = 0.5 + 0.78*density*p.xz/(1.+max(0.,p.y));
+  return texture(mosaic,uv).rgb;
 }
-float grain(vec2 p){
-  vec2 u=fract(p);p=floor(p);
-  u=u*u*(3.-2.*u);
-  return mix(mix(random(p),random(p+vec2(1,0)),u.x),
-             mix(random(p+vec2(0,1)),random(p+1.),u.x),u.y);
+float sat(float n){return clamp(n,0.,1.);}
+vec3 backdrop(float up){
+  return mix(vec3(.026,.054,.105),vec3(.106,.17,.24),.54+up*.43);
 }
-float azimuth(vec2 p){return atan(p.x,-p.y)/tau;}
-float shimmer(float a){return .7+.20*sin(5.*a)+.25*cos(3.*a+.5)+.12*cos(12.*a);}
-vec3 cornice(float t,float a){
-  float x=clamp(t,0.,1.);
-  float ring=(.62+.26*cos(8.*pi*x)+.13*sin(24.*pi*x));
-  vec3 c=mix(stone,brass,ridge(x-.55,.16));
-  c=mix(c,navy,ridge(x-.52,.067));
-  c=mix(c,brass,ridge(x-.2,.018));
-  c+=.32*ridge(x-.86,.022);
-  return c*ring*(.97+.23*shimmer(a*tau));
-}
-vec3 vault(vec3 n){
-  float a=azimuth(n.xz), theta=acos(clamp(n.y,0.,1.));
-  float stepAngle=pi*.5/rings;
-  float course=min(theta/stepAngle,rings-.00001);
-  float latitude=floor(course);
-  // Each band contains a whole number of repeats. The horizontal tile pitch
-  // follows the circumference, keeping the octagrams close to square.
-  float count=4.*floor(.5+rings*sin(stepAngle*(latitude+.5)));
-  vec2 uv=vec2(count*a+.5,fract(course));
-  vec2 across=vec2(-n.z,n.x)*(count/tau)/max(.001,dot(n.xz,n.xz));
-  vec2 dx=vec2(dot(across,dFdx(n.xz)),dFdx(course));
-  vec2 dy=vec2(dot(across,dFdy(n.xz)),dFdy(course));
-  vec3 tile=textureGrad(mosaic,uv,dx,dy).rgb;
-  float dist=abs(fract(course+.5)-.5);
-  if(course<1.){
-    tile=texture(crown,.5+.5*n.xz/sin(stepAngle)).rgb;
-    dist=1.-course;
+vec3 surface(vec3 n,vec3 incident,bool inner){
+  vec3 base=pattern(n);
+  vec3 L=normalize(vec3(-.61,.76,.32));
+  if (inner) {
+    float highlight=pow(sat(dot(n,L)),6.);
+    return base*((outside ? .72+.27*n.y : .51+.47*n.y)+.19*highlight)+vec3(1.,.9,.69)*(.043*highlight);
   }
-  float ang=tau*a;
-  float ribs=(.5+.5*cos(16.*ang))*smoothstep(.12,.95,theta);
-  vec3 sun=vec3(-.76,.50,-.417);
-  float haze=pow(max(dot(n,sun),0.),7.);
-  float beam=pow(max(dot(n,sun),0.),32.);
-  float glow=exp(-5.5*n.y)*(.36+.64*sq(cos(12.*ang)));
-  float textureLight=.04*grain(n.xz*72.+n.y*32.)+.035*grain(uv*48.);
-  float shade=.71+.23*n.y+.23*shimmer(ang)*sin(theta)+.062*ribs+textureLight;
-  shade*=1.-.43*exp(-16.*n.y);
-  shade*=.93+.17*ribs-.13*sin(8.*ang)*sin(theta);
-  shade*=1.-.26*exp(-57.*dist*stepAngle);
-  shade+=.21*(1.-smoothstep(.025,.29,theta));
-  shade*=.95+.16*pow(sat(dot(n,normalize(vec3(-.72,.62,.28)))),3.);
-  // Narrow gilt raised fillets between courses catch light from the clerestory.
-  float b=dist*stepAngle;
-  vec3 gold=brass*(.54+.38*shimmer(ang)+.46*ridge(b-.011,.008));
-  if(b<.027){
-    tile=mix(tile,navy,ridge(b,.027));
-    tile=mix(tile,gold,ridge(b,.017));
-    tile=mix(tile,vec3(.09,.25,.30),ridge(b,.006));
-  }
-  float radial=abs(fract(8.*a+.5)-.5)*sin(theta);
-  if (course>1. && radial<.014){
-    tile*=1.-.50*ridge(radial,.014);
-    tile=mix(tile,gold,ridge(radial,.0058));
-  }
-  vec3 base=tile*shade;
-  base*=mix(vec3(.84,.95,1.07),vec3(1.26,1.13,1.04),haze);
-  base+=light*(.079*beam+.14*glow);
-  base+=vec3(.14,.10,.08)*pow(sat(dot(n,normalize(vec3(.55,.42,.60)))),47.);
-  if(n.y<.043) base=cornice(n.y/.043,a)*.88;
-  return base;
+  float key=dot(L,n);
+  float soft=max(0.,(key+.37)/1.37);
+  float edge=pow(1.-sat(dot(n,incident)),3.);
+  float sheen=pow(sat(dot(n,normalize(incident+L))),37.);
+  vec3 fill=mix(vec3(.34,.48,.66),vec3(1.28,1.22,1.13),soft);
+  return base*fill+vec3(.94,.98,1.)*(.16*sheen+.115*edge);
 }
-vec3 wall(vec3 p){
-  float a=azimuth(p.xz);
-  float angle=tau*a;
-  float y=p.y;
-  float w=abs(fract(a*24.+.5)-.5)*R*tau/24.;
-  float arched=length(vec2(w+.24,max(0.,y-4.11)))-.675;
-  float d=max(arched,3.04-y);
-  float day=.95+.16*sin(angle-.7)+.08*cos(3.*angle);
-  float stoneNoise=.05*(grain(vec2(w,y)*90.)-.5)+.06*(grain(vec2(w,y)*7.)-.5);
-  vec3 chalk=stone*(day+.04+stoneNoise);
-  vec3 c=chalk*(.7+.19*smoothstep(.4,1.35,y)+.08*cos(w*4.));
-  c*=1.-.28*exp(-9.*abs(y-5.30));
-  if(y>5.27) return cornice((y-5.27)/.38,a);
-  if(y>2.7){
-    c*=1.-.2*exp(-10.*abs(y-2.7));
-    c*=1.-.58*exp(-5.*abs(y-5.28));
-    c*=.81+.19*sin(w*5.)+.04*shimmer(angle);
-    c=mix(c,brass*day,ridge(d-.16,.032));
-    c*=1.-.42*ridge(d-.10,.046);
-    c*=1.-.34*exp(-10.*abs(d-.18));
-    c+=ridge(d-.206,.025)*light*.18;
-    c=mix(c,navy*day,ridge(d-.052,.036));
-    c=mix(c,brass*day,ridge(d-.026,.021));
-    if(d<.018){
-      float f=1.-smoothstep(-.095,.018,d);
-      vec2 lattice=vec2(w*6.,y*6.);
-      float fret=min(abs(fract(lattice.x+lattice.y)-.5),abs(fract(lattice.x-lattice.y)-.5));
-      vec3 sky=mix(vec3(1.14,1.04,.82),vec3(.81,.91,1.08),sat((y-3.15)/1.5));
-      c=mix(chalk*.54,sky*(1.+.19*day-.47*ridge(fret,.086)),f);
-      c=mix(c,stone*.84,ridge(w,.024)+ridge(y-3.92,.037));
-    }
-    c+=light*.16*exp(-3.*abs(d));
-    c+=light*.13*exp(-4.*abs(w-.91));
-    c*=1.-.26*ridge(w-.837,.048);
-  }else if(y>2.25) c=cornice((y-2.25)/.45,a)*.92;
-  else{
-    float across=abs(fract(a*12.+.5)-.5)*R*tau/12.;
-    float niche=max(length(vec2(across+.51,max(0.,y-.18)))-1.67,-1.26-y);
-    c*=.94-.36*ridge(niche-.08,.08);
-    c=mix(c,brass*day,ridge(niche-.13,.024));
-    if(niche<0.) {
-      vec3 enamel=texture(mosaic,vec2(a*36.+.5,(y+.13)*.82)).rgb;
-      c=enamel*day*(.48+.38*sat(-niche*3.));
-    }
-    if(y< -1.28) c=cornice((y+1.58)/.3,a)*.69;
-  }
-  return c;
-}
-vec3 surface(vec3 p){
-  float r=length(p.xz);
-  float col=.09*grain(p.xz*1.5)+.04*grain(p.xz*5.);
-  vec3 c=stone*(.53+col+.14*sat(1.-r/R));
-  c+=light*.22*pow(abs(cos(azimuth(p.xz)*tau*12.)),12.)*smoothstep(.25,6.,r);
-  c=mix(c,brass*.66,ridge(r-5.8,.04));
-  c=mix(c,navy,ridge(r-5.94,.065));
-  c*=1.-.29*smoothstep(6.,7.,r);
-  return c;
-}
+
 void main(){
+  if(outside){
+    // Orthographic view of the same open shell, from either side of the equator.
+    float r2=dot(ray.xy,ray.xy);
+    if (r2>1.) {pixel=vec4(backdrop(ray.y),1.);return;}
+    float z=sqrt(max(0.,1.-r2));
+    vec3 front=orient*vec3(ray.xy,z);
+    vec3 back=orient*vec3(ray.xy,-z);
+    bool inner=front.y<0.;
+    vec3 n=inner ? back : front;
+    if(n.y<0.) {pixel=vec4(backdrop(ray.y),1.);return;}
+    vec3 color=surface(n,orient[2],inner);
+    if(inner) {
+      color*=.45+.41*sat(-front.y*2.7)+.14*sat(1.-n.y);
+    }
+    // A hairline at the circular cut separates the front and back faces.
+    color=mix(color,vec3(.96,.89,.75)*(.76+.24*n.y),1.-smoothstep(.002,.006,n.y));
+    pixel=vec4(color,1.);
+    return;
+  }
   vec3 dir=normalize(ray);
-  float v=dot(eye.xz,dir.xz);
-  float q=max(.000001,dot(dir.xz,dir.xz));
-  float side=(-v+sqrt(max(0.,v*v+q*(R*R-dot(eye.xz,eye.xz)))))/q;
-  vec3 p=eye+dir*side;
-  vec3 c;
-  if(p.y>H) {
-    vec3 e=eye-vec3(0,H,0);
-    float k=dot(e,dir);
-    float len=-k+sqrt(max(0.,k*k+R*R-dot(e,e)));
-    c=vault(normalize(e+dir*len));
-  }else if(p.y<ground) c=surface(eye+dir*((ground-eye.y)/min(-.000001,dir.y)));
-  else c=wall(p);
+  if(wide){
+    // A wide-angle desktop preview. A headset uses its own per-eye
+    // projection directly, without this correction.
+    vec3 local=transpose(basis)*ray;
+    float r=length(local.xy);
+    float angle=2.*atan(.5*r);
+    dir=basis*vec3(local.xy*(sin(angle)/max(r,.00001)),-cos(angle));
+  }
+  float k=dot(eye,dir);
+  float disc=k*k+radius*radius-dot(eye,eye);
+  float chord=sqrt(max(0.,disc));
+  float t=-k+chord;
+  vec3 n=(eye+t*dir)/radius;
+  vec3 c=surface(n,-dir,true);
+  if (disc<0. || t<=0. || n.y<0.) c=backdrop(dir.y);
   pixel=vec4(c,1.);
 }`;
 return async function(canvas) {
@@ -194,27 +103,28 @@ return async function(canvas) {
   if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   const loc = key=>gl.getUniformLocation(program,key);
-  const textures=await Promise.all(['tile','crown'].map(async name=>{
-    const img=new Image();img.src='assets/'+name+'.webp';await img.decode();return img;
-  }));
+  const tile=new Image();
+  tile.src='assets/tile.webp';
+  await tile.decode();
+  const tex=gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tile);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   const ext=gl.getExtension('EXT_texture_filter_anisotropic');
-  textures.forEach((img,i)=>{
-    const tex=gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0+i);
-    gl.bindTexture(gl.TEXTURE_2D,tex);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    if(ext) gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.uniform1i(loc(i?'crown':'mosaic'),i);
-  });
-  const lens=loc('lens'),eye=loc('eye'),basis=loc('basis'),rings=loc('rings');
-  function draw(n,rotation,fov,position){
-    gl.uniform1f(rings,n);
+  if (ext) gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.uniform1i(loc('mosaic'),0);
+  const wide=loc('wide'),outside=loc('outside'),orient=loc('orient');
+  const lens=loc('lens'),eye=loc('eye'),basis=loc('basis'),density=loc('density');
+  function draw(n,rotation,fov,position,preview=false){
+    gl.uniform1i(wide,preview ? 1 : 0);
+    gl.uniform1i(outside,0);
+    gl.uniform1f(density,n);
     gl.uniformMatrix3fv(basis,false,rotation);
     gl.uniform4fv(lens,fov);
-    gl.uniform3fv(eye,position);
+    gl.uniform3f(eye,position[0],1.55+position[1],position[2]);
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
   function render(n,yaw,pitch,fovy){
@@ -222,9 +132,22 @@ return async function(canvas) {
     const c=Math.cos(yaw),s=Math.sin(yaw),e=Math.cos(pitch),f=Math.sin(pitch);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     gl.viewport(0,0,w,h);
-    draw(n,[c,0,s,-s*f,e,c*f,-s*e,-f,c*e],[fovy*w/h,fovy,0,0],[0,0,0]);
+    draw(n,[c,0,s,-s*f,e,c*f,-s*e,-f,c*e],[fovy*w/h,fovy,0,0],[0,0,0],true);
   }
-  return {gl,draw,render};
+  function overview(n,yaw,pitch,zoom=1){
+    const w=canvas.width,h=canvas.height;
+    const c=Math.cos(yaw),s=Math.sin(yaw),b=Math.cos(pitch),a=Math.sin(pitch);
+    const scale=Math.max((1+Math.abs(a))*.5,h/w)/(.886*zoom);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.viewport(0,0,w,h);
+    gl.uniform1i(outside,1);
+    gl.uniform1f(density,n);
+    gl.uniformMatrix3fv(basis,false,[1,0,0,0,1,0,0,0,1]);
+    gl.uniformMatrix3fv(orient,false,[c,0,-s, -a*s,b,-a*c, b*s,a,b*c]);
+    gl.uniform4f(lens,scale*w/h,scale,0.,(1.-Math.abs(a))*.5);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  return {gl,draw,render,overview};
 };
 })();
 
@@ -246,6 +169,8 @@ function setupViewer(trigger, density) {
   const degrees = Math.PI/180;
   const clamp = (x,lo,hi)=>Math.max(lo,Math.min(hi,x));
   let pitch, yaw, zoom, drag, frame = 0;
+  let exterior = false;
+  const switchView = document.querySelector('#perspective');
   let scene, building, session, isReady = false;
   function draw() {
     frame=0;
@@ -258,23 +183,32 @@ function setupViewer(trigger, density) {
       sky.width=width;
       sky.height=height;
     }
-    const scale = clamp(1.6/(w/h),.7,1.48);
-    scene.render(+density.value,yaw,pitch,.99*scale/zoom);
+    // Keep the diagonal field of view stable across portrait and landscape.
+    const scale = 2.11 / Math.hypot(w/h,1);
+    if (exterior) scene.overview(+density.value,yaw,pitch,zoom);
+    else scene.render(+density.value,yaw,pitch,scale/zoom);
   }
   function update() {
     zoom = clamp(zoom,.78,3.5);
-    pitch = clamp(pitch,-90*degrees,90*degrees);
+    pitch = clamp(pitch,exterior ? -90*degrees : 4*degrees,90*degrees);
     plus.disabled=zoom>=3.5;
     minus.disabled=zoom<=.78;
     if (!frame) frame=requestAnimationFrame(draw);
   }
   function centre() {
-    yaw=0;
-    pitch=73*degrees;
+    yaw=(exterior ? 12 : 0)*degrees;
+    pitch=(exterior ? -21 : 67)*degrees;
     zoom=1;
     update();
   }
   new ResizeObserver(()=>{if (viewer.open) update()}).observe(sky);
+  function chooseView(outside) {
+    exterior=outside;
+    switchView.textContent=exterior ? 'Inside' : 'Outside';
+    sky.setAttribute('aria-label',exterior ? 'Whole patterned hemisphere' : 'Looking up inside the patterned hemisphere');
+    centre();
+  }
+  switchView.onclick=()=>chooseView(!exterior);
   reset.onclick = centre;
   plus.onclick = ()=>{zoom*=1.26;update()};
   minus.onclick = ()=>{zoom/=1.26;update()};
@@ -317,9 +251,9 @@ function setupViewer(trigger, density) {
 
   async function prepare() {
     if (scene) {status.textContent='';update();return}
-    status.textContent='Loading the dome…';
+    status.textContent='Loading the hemisphere…';
     try {
-      building ??= makeDome(sky);
+      building ??= makeHemisphere(sky);
       scene = await building;
       status.textContent='';
       isReady=true;
@@ -327,7 +261,7 @@ function setupViewer(trigger, density) {
       update();
     } catch {
       building=null;
-      status.textContent='Could not load the dome. Close this view and try again.';
+      status.textContent='Could not load the hemisphere. Close this view and try again.';
     }
   }
   sky.addEventListener('webglcontextlost',e=>{
@@ -335,13 +269,13 @@ function setupViewer(trigger, density) {
     scene=building=null;
     isReady=false;
     enter.disabled=true;
-    status.textContent='Restoring the dome…';
+    status.textContent='Restoring the hemisphere…';
   });
   sky.addEventListener('webglcontextrestored',()=>{if(viewer.open) prepare()});
   trigger.onclick=()=>{
     viewer.showModal();
     sky.focus({preventScroll:true});
-    centre();
+    chooseView(false);
     prepare();
     if (navigator.xr?.isSessionSupported && window.XRWebGLLayer) {
       navigator.xr.isSessionSupported('immersive-vr').then(ok=>{enter.hidden=!ok}).catch(()=>{enter.hidden=true});

@@ -51,9 +51,9 @@ function setup() {
   const buttons = [...document.querySelectorAll('[data-view]')];
   const scene = find('#scene');
   const diagram = find('#construction');
-  let mode = 'dome';
+  let mode = 'hemisphere';
   const explore = find('#explore');
-  const canExplore = typeof makeDome === 'function' && typeof setupViewer === 'function' && setupViewer(explore,repeats);
+  const canExplore = typeof makeHemisphere === 'function' && typeof setupViewer === 'function' && setupViewer(explore,repeats);
 
   function display(img,src,alt) {
     img.src = src;
@@ -71,10 +71,11 @@ function setup() {
   function showView() {
     const n = repeats.value;
     buttons.forEach(button => button.setAttribute('aria-pressed', String(mode === button.dataset.view)));
-    const dome = mode === 'dome';
-    explore.hidden = !canExplore || !dome;
-    const name = dome ? 'VR dome' : 'Screen';
-    const desc = dome ? 'Looking up at a dome with a central rosette and '+(n-1)+' '+(n==2?'ring':'rings')+' of eight-pointed stars.' :
+    const hemisphere = mode === 'hemisphere';
+    explore.hidden = !canExplore || !hemisphere;
+    find('#full-screen').hidden = !canExplore || hemisphere;
+    const name = hemisphere ? 'VR hemisphere' : 'Screen';
+    const desc = hemisphere ? 'A hollow hemisphere covered from rim to top in blue and turquoise eight-pointed stars. Pattern density '+n+'.' :
       'A desktop monitor displays the same star pattern with '+n+' repeats across the screen.';
     display(scene,'assets/'+mode+n+'.webp',desc);
     repeats.nextElementSibling.textContent = n;
@@ -111,6 +112,7 @@ function setup() {
   const modal = find('dialog');
   if (!modal.showModal) return;
   const gallery = [...document.querySelectorAll('a.enlarge')];
+  find('#full-screen').onclick = () => scene.parentElement.click();
   const large = modal.querySelector('img');
   let index = 0;
   function renderSlide(i) {
