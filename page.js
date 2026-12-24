@@ -51,7 +51,9 @@ function setup() {
   const buttons = [...document.querySelectorAll('[data-view]')];
   const scene = find('#scene');
   const diagram = find('#construction');
-  let mode = 'room';
+  let mode = 'dome';
+  const explore = find('#explore');
+  const canExplore = typeof makeDome === 'function' && typeof setupViewer === 'function' && setupViewer(explore,repeats);
 
   function display(img,src,alt) {
     img.src = src;
@@ -69,14 +71,15 @@ function setup() {
   function showView() {
     const n = repeats.value;
     buttons.forEach(button => button.setAttribute('aria-pressed', String(mode === button.dataset.view)));
-    const room = mode === 'room';
-    const name = room ? 'Virtual room' : 'Screen';
-    const desc = room ? 'The star pattern wraps around the room, with '+n+' repeats on the far wall.' :
+    const dome = mode === 'dome';
+    explore.hidden = !canExplore || !dome;
+    const name = dome ? 'VR dome' : 'Screen';
+    const desc = dome ? 'Looking up at a dome with a central rosette and '+(n-1)+' '+(n==2?'ring':'rings')+' of eight-pointed stars.' :
       'A desktop monitor displays the same star pattern with '+n+' repeats across the screen.';
     display(scene,'assets/'+mode+n+'.webp',desc);
     repeats.nextElementSibling.textContent = n;
-    repeats.setAttribute('aria-valuetext',n+' repeats');
-    find('#view-label').textContent = name+' · '+n+' repeats';
+    repeats.setAttribute('aria-valuetext','Density '+n);
+    find('#view-label').textContent = name;
   }
   function slider(input,update) {
     input.parentElement.hidden = false;
@@ -94,19 +97,15 @@ function setup() {
     mode = button.dataset.view;
     showView();
   }));
-  // Delay the alternate views until the comparison is near the viewport.
+  // Keep the screen comparison ready without downloading every density.
   if ('IntersectionObserver' in window && !navigator.connection?.saveData) {
     const nearby = new IntersectionObserver(entries => {
       if (!entries.some(e => e.isIntersecting)) return;
       nearby.disconnect();
-      for (const type of ['screen','room']) {
-        for (let n=2;n<=6;n++) {
-          const img = new Image();
-          img.fetchPriority = 'low';
-          img.src = 'assets/'+type+n+'.webp';
-        }
-      }
-    },{rootMargin:'250px 0px'});
+      const image = new Image();
+      image.fetchPriority = 'low';
+      image.src = 'assets/screen4.webp';
+    },{rootMargin:'200px 0px'});
     nearby.observe(scene);
   }
   const modal = find('dialog');
@@ -120,7 +119,7 @@ function setup() {
     large.src = anchor.href;
     large.alt = anchor.firstElementChild.alt;
     const caption = anchor.closest('figure').querySelector('figcaption').textContent;
-    modal.querySelector('figcaption').textContent = caption + (index===2 ? ' · '+angle.value+'°' : '');
+    modal.querySelector('figcaption').textContent = caption + (index===2 ? ' · '+angle.value+'°' : index===3 ? ' · Density '+repeats.value : '');
     modal.querySelector('output').textContent = (index+1)+' / '+gallery.length;
   }
   gallery.forEach((anchor,i) => {
